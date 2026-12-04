@@ -1,0 +1,17 @@
+{% extends 'inventario/base.html' %}
+{% block contenido %}
+<div class="formbox">
+  <h1>Eliminar categoría</h1>
+  <p>¿Seguro que quieres eliminar <strong>{{ categoria.nombre }}</strong>?</p>
+  {% if total %}
+    <p><strong>Ojo:</strong> también se eliminarán sus {{ total }} producto{{ total|pluralize }}.</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="actions">
+      <button class="btn red">Sí, eliminar</button>
+      <a class="btn ghost" href="{% url 'categoria_lista' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

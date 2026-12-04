@@ -1,0 +1,20 @@
+{% extends 'inventario/base.html' %}
+{% block contenido %}
+<div class="formbox" style="max-width:640px">
+  <h1>Categorías</h1>
+  <div class="actions" style="margin-bottom:12px">
+    <a class="btn" href="{% url 'categoria_crear' %}">+ Nueva categoría</a>
+    <a class="btn ghost" href="{% url 'catalogo' %}">Volver al catálogo</a>
+  </div>
+  {% for c in categorias %}
+  <div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap">
+    <strong style="margin-right:auto">{{ c.nombre }}</strong>
+    <span class="note">{{ c.total }} producto{{ c.total|pluralize }}</span>
+    <a class="btn ghost" href="{% url 'categoria_editar' c.pk %}">Editar</a>
+    <a class="btn red" href="{% url 'categoria_eliminar' c.pk %}">Eliminar</a>
+  </div>
+  {% empty %}
+  <p>Aún no hay categorías. Crea la primera con el botón de arriba.</p>
+  {% endfor %}
+</div>
+{% endblock %}

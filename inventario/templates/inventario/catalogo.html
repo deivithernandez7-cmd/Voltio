@@ -1,0 +1,77 @@
+{% extends 'inventario/base.html' %}
+{% load l10n %}
+{% block contenido %}
+<section class="hero">
+  <div>
+    <h1>Todo lo que necesitas para conectarte, jugar y armar.</h1>
+    <p>Consolas, telefonía, computadoras, cables y componentes en un solo lugar. Precios en pesos mexicanos con IVA incluido.</p>
+  </div>
+  <ul class="perks" aria-label="Beneficios">
+    <li><span>Envío gratis desde</span><b>$999 MXN</b></li>
+    <li><span>Garantía en equipos</span><b>12 meses</b></li>
+    <li><span>Cambios y devoluciones</span><b>30 días</b></li>
+  </ul>
+</section>
+
+<nav class="cats" aria-label="Categorías">
+  <a class="cat" href="?{% if q %}q={{ q|urlencode }}&{% endif %}sort={{ sort }}" aria-pressed="{% if not cat %}true{% else %}false{% endif %}">Todo <span class="c">{{ total_todos }}</span></a>
+  {% for c in categorias %}
+    <a class="cat" href="?cat={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}&sort={{ sort }}" aria-pressed="{% if cat == c.id|stringformat:'s' %}true{% else %}false{% endif %}">{{ c.nombre }} <span class="c">{{ c.total }}</span></a>
+  {% endfor %}
+</nav>
+
+<div class="bar">
+  <span class="count">{{ pagina.paginator.count }} producto{{ pagina.paginator.count|pluralize }}</span>
+  <form method="get">
+    {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    <label for="sort">Ordenar</label>
+    <select id="sort" name="sort" onchange="this.form.submit()">
+      <option value="rel" {% if sort == 'rel' %}selected{% endif %}>Más recientes</option>
+      <option value="asc" {% if sort == 'asc' %}selected{% endif %}>Precio: menor a mayor</option>
+      <option value="desc" {% if sort == 'desc' %}selected{% endif %}>Precio: mayor a menor</option>
+      <option value="az" {% if sort == 'az' %}selected{% endif %}>Nombre A–Z</option>
+    </select>
+  </form>
+</div>
+
+<section class="grid">
+  {% for p in pagina %}
+  <article class="card">
+    <div class="pic" {% if not p.imagen %}data-cat="{{ p.categoria.nombre }}"{% endif %}>
+      {% if p.imagen %}<img src="{{ p.imagen.url }}" alt="{{ p.nombre }}" loading="lazy">{% endif %}
+      {% if p.stock == 0 %}<span class="badge">Agotado</span>{% elif p.stock <= 5 %}<span class="badge">Últimas {{ p.stock }}</span>{% endif %}
+    </div>
+    <div class="info">
+      <span class="brand">{{ p.marca }}</span>
+      <h3>{{ p.nombre }}</h3>
+      <p class="spec">{{ p.descripcion }}</p>
+      <div class="buy">
+        <span class="price">${{ p.precio|floatformat:"0g" }}<small>MXN</small></span>
+        {% if p.stock > 0 %}
+          <button class="add" data-add="{{ p.id }}" data-name="{{ p.nombre }}" data-price="{{ p.precio|unlocalize }}" aria-label="Agregar {{ p.nombre }} al carrito">Agregar</button>
+        {% else %}
+          <button class="add" disabled style="opacity:.4;cursor:not-allowed">Agotado</button>
+        {% endif %}
+      </div>
+      {% if user.is_authenticated %}
+      <div class="admin-row">
+        <a class="btn ghost" href="{% url 'producto_editar' p.pk %}">Editar</a>
+        <a class="btn red" href="{% url 'producto_eliminar' p.pk %}">Eliminar</a>
+      </div>
+      {% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty">No encontramos productos con esa búsqueda. Prueba con otra palabra o cambia de categoría.</div>
+  {% endfor %}
+</section>
+
+{% if pagina.paginator.num_pages > 1 %}
+<div class="pager">
+  {% if pagina.has_previous %}<a href="?page={{ pagina.previous_page_number }}{{ params }}">← Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?page={{ pagina.next_page_number }}{{ params }}">Siguiente →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

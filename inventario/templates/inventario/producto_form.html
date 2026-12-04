@@ -1,0 +1,14 @@
+{% extends 'inventario/base.html' %}
+{% block contenido %}
+<div class="formbox">
+  <h1>{{ titulo }}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+      <button class="btn">Guardar</button>
+      <a class="btn ghost" href="{% if volver %}{{ volver }}{% else %}{% url 'catalogo' %}{% endif %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
